@@ -5152,10 +5152,10 @@ ENTRY main {
   EXPECT_EQ(CountCopies(*module), 0);
 }
 
-INSTANTIATE_TEST_SUITE_P(
-    CondOrder, CopyInsertionCondOrderTest,
-    ::testing::Combine(::testing::Bool(), ::testing::Values(int64_t{0},
-                                                            int64_t{-1})));
+INSTANTIATE_TEST_SUITE_P(CondOrder, CopyInsertionCondOrderTest,
+                         ::testing::Combine(::testing::Bool(),
+                                            ::testing::Values(int64_t{0},
+                                                              int64_t{-1})));
 
 }  // namespace
 }  // namespace xla

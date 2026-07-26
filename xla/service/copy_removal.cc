@@ -1252,8 +1252,7 @@ bool CopyRemover::TryElideCopy(
     // dest's uses.
     ValueNode merged(copy_node.src->value);
     merged.uses = copy_node.dest->uses;
-    for (ValueNode* n = copy_node.src->next; n != copy_node.dest;
-         n = n->next) {
+    for (ValueNode* n = copy_node.src->next; n != copy_node.dest; n = n->next) {
       if (!LiveRangeBefore(merged, *n)) {
         VLOG(2) << copy->name()
                 << " connects values in the same buffer, but the uses of its "

@@ -275,7 +275,6 @@ bool HloOrdering::UsesBeforeValueDefinition(
         }
         break;
       }
-      case HloOrdering::ExecutionConstraint::kRunExclusiveBefore:
       case HloOrdering::ExecutionConstraint::kRunExclusiveAfter:
         // If the use is located in a branch that is exclusive to the branch
         // where value is located, in order for them to interfere, there must be
@@ -288,9 +287,7 @@ bool HloOrdering::UsesBeforeValueDefinition(
         // loop, where the result of the conditional is passed back inside the
         // conditional through one of its parameters. This use-def conflict
         // between the parameter of a conditional and one of its branches is
-        // caught in the has_escaped_use_in_conditional variable. The relative
-        // order of the two branches carries no semantic meaning, so both
-        // directions are treated identically.
+        // caught in the has_escaped_use_in_conditional variable.
         VLOG(4) << " use and value def are in exclusive branches.";
         if (!has_escaped_use_in_conditional) {
           VLOG(4) << "Allowing them to share buffer.\n";
@@ -298,6 +295,7 @@ bool HloOrdering::UsesBeforeValueDefinition(
         }
         VLOG(4) << "value def has escaped use in conditional. \n";
         break;
+      case HloOrdering::ExecutionConstraint::kRunExclusiveBefore:
       case HloOrdering::ExecutionConstraint::kRunBeforeStart:
       case HloOrdering::ExecutionConstraint::kRunBeforeEnd:
         VLOG(4)

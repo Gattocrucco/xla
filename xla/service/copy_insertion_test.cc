@@ -3084,10 +3084,12 @@ ENTRY TestComputation {
                           ParseAndReturnVerifiedModule(hlo_string));
   InsertCopies(module.get());
   // An extra copy must be kept inside the loop due to uses in the conditional.
-  // A fifth copy is inserted since buffer sharing across exclusive branches is
-  // gated on the def escaping the conditional, uniformly in both branch
-  // directions; the previous count of 4 relied on a leniency toward uses in
-  // earlier branches that was unsound across iterations of the outer loop.
+  // A fifth copy is inserted because sharing between a use at a conditional
+  // and a def escaping one of its branches is now rejected whenever the def
+  // escapes, rather than depending on the order in which the uses happen to
+  // be examined. The previous count of 4 was not known to be wrong, but
+  // relied on that order dependence, which also caused copy elision to vary
+  // with branch order.
   EXPECT_EQ(CountCopies(*module), 5);
 }
 

@@ -386,12 +386,10 @@ bool HloOrdering::UsesBeforeValueDefinition(
       // surrounding loop that creates a backward control flow path that
       // allows the definition in the branch to have its value flow backward
       // into the conditional and then flow into another branch in the
-      // conditional that uses the value. This is reflected by checking that
-      // the use-def in exclusive branches has not been already allowed.
-      // Further, if the def value escapes its branch, we conservatively
-      // assume a backward control flow path could exist, and set
-      // has_escaped_use_in_conditional to disallow any later uses in
-      // exclusive branches.
+      // conditional that uses the value. If the def value escapes its
+      // branch, we conservatively assume such a backward control flow path
+      // could exist, set has_escaped_use_in_conditional, and disallow the
+      // use, as well as any use in an exclusive branch.
       for (int j = 0; j < conditional->branch_count(); ++j) {
         if (call_graph_->InstructionIsNestedIn(
                 value.defining_instruction(),

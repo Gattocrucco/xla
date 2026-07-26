@@ -288,7 +288,7 @@ bool HloOrdering::UsesBeforeValueDefinition(
         // loop, where the result of the conditional is passed back inside the
         // conditional through one of its parameters. This use-def conflict
         // between the parameter of a conditional and one of its branches is
-        // caught in the has_escaped_use_in_conditinoal variable. The relative
+        // caught in the has_escaped_use_in_conditional variable. The relative
         // order of the two branches carries no semantic meaning, so both
         // directions are treated identically.
         VLOG(4) << " use and value def are in exclusive branches.";
@@ -392,7 +392,7 @@ bool HloOrdering::UsesBeforeValueDefinition(
       // the use-def in exclusive branches has not been already allowed.
       // Further, if the def value escapes its branch, we conservatively
       // assume a backward control flow path could exist, and set
-      // has_escaped_use_in_conditinoal to disallow any later uses in
+      // has_escaped_use_in_conditional to disallow any later uses in
       // exclusive branches.
       for (int j = 0; j < conditional->branch_count(); ++j) {
         if (call_graph_->InstructionIsNestedIn(

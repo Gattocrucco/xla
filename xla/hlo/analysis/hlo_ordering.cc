@@ -227,7 +227,6 @@ bool HloOrdering::UsesBeforeValueDefinition(
     absl::Span<const HloUse* const> uses, const HloValue& value,
     const HloDataflowAnalysis& dataflow, const AliasInfo* alias_info,
     bool use_is_always_before_def_in_same_instr) const {
-  bool has_use_in_exclusive_branches = false;
   bool has_escaped_use_in_conditional = false;
   auto UseIsBeforeValueDefinition = [&](const HloUse& use) {
     VLOG(4) << "UseIsBeforeValueDefinition(use=" << use
@@ -276,6 +275,7 @@ bool HloOrdering::UsesBeforeValueDefinition(
         }
         break;
       }
+      case HloOrdering::ExecutionConstraint::kRunExclusiveBefore:
       case HloOrdering::ExecutionConstraint::kRunExclusiveAfter:
         // If the use is located in a branch that is exclusive to the branch
         // where value is located, in order for them to interfere, there must be
@@ -288,21 +288,11 @@ bool HloOrdering::UsesBeforeValueDefinition(
         // loop, where the result of the conditional is passed back inside the
         // conditional through one of its parameters. This use-def conflict
         // between the parameter of a conditional and one of its branches is
-        // caught in the has_escaped_use_in_conditinoal variable.
+        // caught in the has_escaped_use_in_conditinoal variable. The relative
+        // order of the two branches carries no semantic meaning, so both
+        // directions are treated identically.
         VLOG(4) << " use and value def are in exclusive branches.";
         if (!has_escaped_use_in_conditional) {
-          has_use_in_exclusive_branches = true;
-          VLOG(4) << "Allowing them to share buffer.\n";
-          return true;
-        }
-        VLOG(4) << "value def has escaped use in conditional. \n";
-        break;
-      case HloOrdering::ExecutionConstraint::kRunExclusiveBefore:
-        // Symmetric with kRunExclusiveAfter above: branch order carries no
-        // semantic meaning, so the same reasoning applies in both directions.
-        VLOG(4) << " use and value def are in exclusive branches.";
-        if (!has_escaped_use_in_conditional) {
-          has_use_in_exclusive_branches = true;
           VLOG(4) << "Allowing them to share buffer.\n";
           return true;
         }

@@ -298,6 +298,16 @@ bool HloOrdering::UsesBeforeValueDefinition(
         VLOG(4) << "value def has escaped use in conditional. \n";
         break;
       case HloOrdering::ExecutionConstraint::kRunExclusiveBefore:
+        // Symmetric with kRunExclusiveAfter above: branch order carries no
+        // semantic meaning, so the same reasoning applies in both directions.
+        VLOG(4) << " use and value def are in exclusive branches.";
+        if (!has_escaped_use_in_conditional) {
+          has_use_in_exclusive_branches = true;
+          VLOG(4) << "Allowing them to share buffer.\n";
+          return true;
+        }
+        VLOG(4) << "value def has escaped use in conditional. \n";
+        break;
       case HloOrdering::ExecutionConstraint::kRunBeforeStart:
       case HloOrdering::ExecutionConstraint::kRunBeforeEnd:
         VLOG(4)
@@ -414,7 +424,7 @@ bool HloOrdering::UsesBeforeValueDefinition(
               }
             }
           }
-          if (!has_use_in_exclusive_branches) {
+          if (!has_escaped_use_in_conditional) {
             VLOG(4) << "  use is conditional " << use.instruction->name()
                     << " and def is in " << j << "th branch computation";
             return true;

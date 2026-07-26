@@ -5079,7 +5079,6 @@ ENTRY entry {
   EXPECT_EQ(CountCopies(*rw_branch_2), 1);
 }
 
-// Investigation tests for branch-order-dependent copy elision on conditionals.
 // A two-branch conditional where one branch is a passthrough (identity) and
 // the other does an in-place update. Copy elision should be independent of
 // which position the passthrough branch occupies.
@@ -5150,10 +5149,6 @@ ENTRY main {
                           ParseAndReturnVerifiedModule(hlo));
   CopyInsertion copy_insertion(&alias_info_, region_limit);
   ASSERT_IS_OK(copy_insertion.Run(module.get()).status());
-  LOG(ERROR) << "passthrough_first=" << passthrough_first
-             << " region_limit=" << region_limit
-             << " copies=" << CountCopies(*module);
-  LOG(ERROR) << "MODULE:\n" << module->ToString();
   EXPECT_EQ(CountCopies(*module), 0);
 }
 

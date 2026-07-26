@@ -3089,7 +3089,11 @@ ENTRY TestComputation {
   // escapes, rather than depending on the order in which the uses happen to
   // be examined. The previous count of 4 was not known to be wrong, but
   // relied on that order dependence, which also caused copy elision to vary
-  // with branch order.
+  // with branch order. The extra copy should not occur in practice: the CPU
+  // and GPU pipelines run ConditionalCanonicalizer before copy insertion,
+  // which makes every conditional operand a value-defining tuple, so the
+  // escape-based rejection cannot trigger there. REPHRASE THIS COMMENT
+  // AFTER REVIEW: it currently narrates the change in the PR.
   EXPECT_EQ(CountCopies(*module), 5);
 }
 

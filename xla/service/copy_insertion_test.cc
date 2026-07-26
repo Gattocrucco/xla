@@ -3083,8 +3083,12 @@ ENTRY TestComputation {
   TF_ASSERT_OK_AND_ASSIGN(std::unique_ptr<HloModule> module,
                           ParseAndReturnVerifiedModule(hlo_string));
   InsertCopies(module.get());
-  // An extra copy must be kept inside the loop due to uses in the conditional
-  EXPECT_EQ(CountCopies(*module), 4);
+  // An extra copy must be kept inside the loop due to uses in the conditional.
+  // A fifth copy is inserted since buffer sharing across exclusive branches is
+  // gated on the def escaping the conditional, uniformly in both branch
+  // directions; the previous count of 4 relied on a leniency toward uses in
+  // earlier branches that was unsound across iterations of the outer loop.
+  EXPECT_EQ(CountCopies(*module), 5);
 }
 
 TEST_F(CopyInsertionTest, ConditionalBranchMustCopy1) {
